@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #eff1ec;
+  --paper-raised: #f8f9f6;
+  --ink: #10151b;
+  --ink-soft: #3a423d;
+  --muted: #5b665f;
+  --line: #d3d7cd;
+  --line-strong: #b6bcb0;
+  --accent: #2f6f52;
+  --accent-soft: #e3ede6;
+  --brass: #a97b1f;
+  --brass-soft: #f2e6cc;
+  --danger: #a83232;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0d1210;
+  --paper-raised: #131a17;
+  --ink: #eef1ec;
+  --ink-soft: #c4ccc4;
+  --muted: #8a988e;
+  --line: #223028;
+  --line-strong: #2f4038;
+  --accent: #6bbf94;
+  --accent-soft: #16261d;
+  --brass: #d9ac4f;
+  --brass-soft: #241d0f;
+  --danger: #d97a7a;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-danger: var(--danger);
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Ledger-ruled background: faint horizontal rules, like ruled paper */
+.ledger-bg {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 39px,
+    var(--line) 40px
+  );
+  background-attachment: local;
+}
+
+.entry-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ledger-rule {
+  position: relative;
+  border-top: 1px solid var(--line-strong);
+}
+
+.ledger-rule::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
