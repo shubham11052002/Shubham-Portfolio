@@ -9,7 +9,7 @@ const fieldClasses =
   "w-full rounded-sm border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent";
 
 export function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "sent">("idle");
+  const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
 
   const {
     register,
@@ -20,13 +20,31 @@ export function ContactForm() {
     resolver: zodResolver(contactFormSchema),
   });
 
-  async function onSubmit() {
-    // NOTE: form is validated on the client only for now.
-    // Wire this up to an email/API route (e.g. Resend, an /api/contact
-    // route handler, or a form service) when ready to receive messages.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    setStatus("sent");
-    reset();
+  async function onSubmit(data: ContactFormValues) {
+    try {
+      setStatus("idle");
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to send message");
+      }
+
+      setStatus("sent");
+      reset();
+    } catch (error) {
+      console.error("Contact form error:", error);
+
+      setStatus("error");
+    }
   }
 
   return (
@@ -36,25 +54,36 @@ export function ContactForm() {
       className="rounded-md border border-line bg-paper-raised p-6 sm:p-8"
     >
       <div className="grid gap-5 sm:grid-cols-2">
+        {/* Name */}
         <div>
-          <label htmlFor="name" className="font-mono text-xs uppercase tracking-wider text-muted">
+          <label
+            htmlFor="name"
+            className="font-mono text-xs uppercase tracking-wider text-muted"
+          >
             Name
           </label>
+
           <input
             id="name"
             className={`mt-2 ${fieldClasses}`}
             placeholder="Your full name"
             {...register("name")}
           />
+
           {errors.name ? (
             <p className="mt-1.5 text-xs text-danger">{errors.name.message}</p>
           ) : null}
         </div>
 
+        {/* Email */}
         <div>
-          <label htmlFor="email" className="font-mono text-xs uppercase tracking-wider text-muted">
+          <label
+            htmlFor="email"
+            className="font-mono text-xs uppercase tracking-wider text-muted"
+          >
             Email
           </label>
+
           <input
             id="email"
             type="email"
@@ -62,31 +91,43 @@ export function ContactForm() {
             placeholder="you@example.com"
             {...register("email")}
           />
+
           {errors.email ? (
             <p className="mt-1.5 text-xs text-danger">{errors.email.message}</p>
           ) : null}
         </div>
       </div>
 
+      {/* Subject */}
       <div className="mt-5">
-        <label htmlFor="subject" className="font-mono text-xs uppercase tracking-wider text-muted">
+        <label
+          htmlFor="subject"
+          className="font-mono text-xs uppercase tracking-wider text-muted"
+        >
           Subject
         </label>
+
         <input
           id="subject"
           className={`mt-2 ${fieldClasses}`}
           placeholder="What's this about?"
           {...register("subject")}
         />
+
         {errors.subject ? (
           <p className="mt-1.5 text-xs text-danger">{errors.subject.message}</p>
         ) : null}
       </div>
 
+      {/* Message */}
       <div className="mt-5">
-        <label htmlFor="message" className="font-mono text-xs uppercase tracking-wider text-muted">
+        <label
+          htmlFor="message"
+          className="font-mono text-xs uppercase tracking-wider text-muted"
+        >
           Message
         </label>
+
         <textarea
           id="message"
           rows={5}
@@ -94,23 +135,32 @@ export function ContactForm() {
           placeholder="Tell me a bit about the role or project..."
           {...register("message")}
         />
+
         {errors.message ? (
           <p className="mt-1.5 text-xs text-danger">{errors.message.message}</p>
         ) : null}
       </div>
 
+      {/* Submit */}
       <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-6 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-3 font-mono text-sm text-paper transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+        className="mt-6 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-3 font-mono text-sm text-paper transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
       >
         {isSubmitting ? "Sending..." : "Send Message"}
       </button>
 
+      {/* Success */}
       {status === "sent" ? (
         <p className="mt-4 font-mono text-xs text-accent">
-          Message captured. I&apos;ll get back to you at the address you
-          provided.
+          Message sent successfully. I&apos;ll get back to you soon.
+        </p>
+      ) : null}
+
+      {/* Error */}
+      {status === "error" ? (
+        <p className="mt-4 font-mono text-xs text-danger">
+          Failed to send your message. Please try again later.
         </p>
       ) : null}
     </form>
